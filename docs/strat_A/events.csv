@@ -61,3 +61,4 @@ date,symbol,event,detail
 2026-11-30,EL,BUY,"2.6416 sh @ 115.05 = $303.93 | new 126-day high, 6m return +35%, stop 95.67 (16.8% away)"
 2026-11-30,MSI,SKIP,not enough cash ($214 for $510)
 2026-12-01,DIS,SKIP,not enough cash ($214 for $487)
+2026-12-02,REGN,SKIP,not enough cash ($214 for $403)

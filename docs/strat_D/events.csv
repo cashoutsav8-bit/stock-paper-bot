@@ -14,3 +14,4 @@ date,symbol,event,detail
 2026-12-04,SPY,TRIM,0.4783 sh @ 727.72 | 63% of the last 19 closes above the 200-day average: exposure 103% -> 95%
 2026-12-07,SPY,TRIM,0.4760 sh @ 720.78 | 58% of the last 19 closes above the 200-day average: exposure 95% -> 87%
 2026-12-08,SPY,TRIM,0.4810 sh @ 724.00 | 53% of the last 19 closes above the 200-day average: exposure 87% -> 79%
+2026-12-09,SPY,TRIM,0.4790 sh @ 724.39 | 47% of the last 19 closes above the 200-day average: exposure 79% -> 71%

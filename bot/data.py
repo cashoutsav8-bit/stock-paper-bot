@@ -57,7 +57,11 @@ def _parse_chart(j):
     idx = [datetime.fromtimestamp(t + gmt, timezone.utc).strftime("%Y-%m-%d") for t in ts]
     df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"],
                        "adj": adj, "volume": q.get("volume")}, index=pd.to_datetime(idx))
-    df = df[~df.index.duplicated(keep="last")].dropna(subset=["close"])
+    df = df[~df.index.duplicated(keep="last")].dropna(subset=["close"]).sort_index()
+    # Yahoo sometimes leaves one day's adjusted close blank. A single gap turns the 200-day average
+    # into NaN for the next 200 days, so fill it from the real close x the neighbouring day's ratio.
+    adj_num, close_num = pd.to_numeric(df["adj"], errors="coerce"), pd.to_numeric(df["close"])
+    df["adj"] = adj_num.fillna(close_num * (adj_num / close_num).bfill().ffill().fillna(1.0))
     ev = r.get("events") or {}
     divs = pd.Series({pd.Timestamp(datetime.fromtimestamp(int(v["date"]) + gmt, timezone.utc).strftime("%Y-%m-%d")): float(v["amount"])
                       for v in (ev.get("dividends") or {}).values()}, dtype=float)

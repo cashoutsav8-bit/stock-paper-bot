@@ -103,7 +103,9 @@ class Book:
             self.s = {"cash": START, "pos": {}, "last_day": None, "started": None, "month": None, "meta": {}}
 
     def save(self):
-        json.dump(self.s, open(self.f["state.json"], "w", encoding="utf-8"), indent=1)
+        txt = json.dumps(self.s, indent=1, allow_nan=False)   # raises rather than saving a NaN
+        with open(self.f["state.json"], "w", encoding="utf-8") as f:
+            f.write(txt)
 
     def log(self, day, sym, ev, detail):
         append_csv(self.f["events.csv"], [day, sym, ev, detail], ["date", "symbol", "event", "detail"])
@@ -353,6 +355,13 @@ def main():
         share_up = (spy_adj > spy_sma).astype(float).where(spy_sma.notna()).rolling(D_LOOK).mean()
         dip_on = ((rsi < D_DIP_RSI) & (spy_adj > spy_sma)).astype(float).rolling(D_DIP_DAYS).max().fillna(0)
         members = [m for m in members if m in raw]
+        # Never trade on bad data: stop before touching any file. The next run tries again.
+        for day in days:
+            if day in P["close"].index and any(b.s["last_day"] and ds(day) > b.s["last_day"] for b in books.values()):
+                vals = dict(close=P["close"].at[day, "SPY"], sma200=spy_sma.loc[day], rsi=rsi.loc[day], share_up=share_up.loc[day])
+                bad = [k for k, v in vals.items() if not np.isfinite(v)]
+                if bad:
+                    raise RuntimeError(f"SPY data for {ds(day)} is incomplete ({', '.join(bad)}); nothing traded, trying again next run.")
         for key, b in books.items():
             if b.s["last_day"] is None:
                 b.s["last_day"] = ds(days[-2])

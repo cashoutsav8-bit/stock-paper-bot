@@ -29,8 +29,7 @@ def nav(prefix, on):
     items = [("compare.html", "Comparison", "cmp")] + [(f"strat_{k}/report.html", f"{k}: {n}", k) for k, n in
                                                        (("A", "Breakout trend"), ("D", "Leveraged S&P trend"))]
     x = ('<div class=xnav><a href="https://cashoutsav8-bit.github.io/crypto-paper-bot/">Crypto bot</a>'
-         '<a class=on href="https://cashoutsav8-bit.github.io/stock-paper-bot/">Stock bot</a>'
-         '<a href="https://cashoutsav8-bit.github.io/crypto-paper-bot/meme/">Meme scanner</a></div>')
+         '<a class=on href="https://cashoutsav8-bit.github.io/stock-paper-bot/">Stock bot</a></div>')
     return x + "<div class=nav>" + "".join(f'<a class="{"on" if key == on else ""}" href="{prefix}{h}">{t}</a>' for h, t, key in items) + "</div>"
 
 

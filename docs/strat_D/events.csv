@@ -20,3 +20,4 @@ date,symbol,event,detail
 2026-12-14,SPY,TRIM,0.4666 sh @ 696.98 | 32% of the last 19 closes above the 200-day average: exposure 55% -> 47%
 2026-12-15,SPY,TRIM,0.4683 sh @ 688.23 | 26% of the last 19 closes above the 200-day average: exposure 47% -> 39%
 2026-12-16,SPY,TRIM,0.5000 sh @ 695.80 | 21% of the last 19 closes above the 200-day average: exposure 40% -> 32%
+2026-12-23,SPY,BUY,0.3972 sh @ 734.81 = $291.85 | 26% of the last 19 closes above the 200-day average: exposure 33% -> 39%

@@ -155,6 +155,27 @@ class Book:
 
 
 # ---------------- data ----------------
+def patch_spy(spy, books):
+    """Yahoo sometimes drops a whole day for SPY. The bot already recorded that day's close in
+    equity.csv, so put it back; otherwise the 200-day average has a hole in it."""
+    bars = spy["bars"]
+    seen = {}
+    for b in books.values():
+        for r in read_csv(b.f["equity.csv"]):
+            try:
+                v = float(r["spy_close"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if np.isfinite(v) and v > 0:
+                seen[pd.Timestamp(r["date"])] = v
+    gaps = [d for d in sorted(seen) if d not in bars.index and bars.index[0] < d < bars.index[-1]]
+    for d in gaps:
+        nxt = bars.loc[bars.index > d].iloc[0]
+        c = seen[d]
+        bars.loc[d, ["open", "high", "low", "close", "adj"]] = [c, c, c, c, c * float(nxt["adj"]) / float(nxt["close"])]
+        print(f"  Yahoo has no SPY price for {ds(d)}; using the recorded close {c:.2f}")
+    spy["bars"] = bars.sort_index()
+
 def complete_days(spy_bars):
     """Trading days whose close is final (drop today's bar until 4:20 PM ET)."""
     n = now_et()
@@ -333,6 +354,7 @@ def main():
     print(f"Stock paper bot run {n:%Y-%m-%d %H:%M} ET (PAPER ONLY, no orders are placed)")
     books = {k: Book(k) for k in ACTIVE}
     spy = D.fetch_many(["SPY"])["SPY"]
+    patch_spy(spy, books)
     days = complete_days(spy["bars"])
     last_done = min((b.s["last_day"] or "9999") for b in books.values())
     todo_needed = any(b.s["last_day"] is None or b.s["last_day"] < ds(days[-1]) for b in books.values())
@@ -349,7 +371,7 @@ def main():
             print(f"  no data for {len(missing)}: {', '.join(missing[:15])}")
         raw["SPY"] = spy
         P = build_panel(raw)
-        spy_adj = P["adj"]["SPY"]
+        spy_adj = P["adj"]["SPY"].ffill()   # a day only other stocks have must not blank the average
         spy_sma = spy_adj.rolling(200).mean()
         rsi = rsi2(spy_adj)
         share_up = (spy_adj > spy_sma).astype(float).where(spy_sma.notna()).rolling(D_LOOK).mean()
